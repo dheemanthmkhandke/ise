@@ -1,0 +1,17 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+# Runtime data and user uploads (do not commit personal records)
+data/db.json
+uploads/faculty/*
+uploads/certificates/*
