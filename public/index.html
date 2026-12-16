@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#134e4a">
+  <title>ISE Department Portal</title>
+</head>
+<body>
+  <main id="boot-status" style="font-family:Arial,sans-serif;padding:2rem;color:#134e4a">
+    Loading ISE Department Portal…
+  </main>
+  <script>
+    (async () => {
+      const loadText = async (url) => {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`Could not load ${url} (${response.status})`);
+        if (!('DecompressionStream' in window)) throw new Error('This browser does not support gzip decompression. Please use a recent version of Chrome, Edge, Firefox, or Safari.');
+        const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
+        return new Response(stream).text();
+      };
+      try {
+        const [html, css, js] = await Promise.all([
+          loadText('/bundles/index.html.gz'),
+          loadText('/bundles/styles.css.gz'),
+          loadText('/bundles/app.js.gz')
+        ]);
+        const parsed = new DOMParser().parseFromString(html, 'text/html');
+        parsed.querySelectorAll('link[rel="stylesheet"]').forEach((node) => {
+          if (node.getAttribute('href') === '/styles.css') node.remove();
+        });
+        parsed.querySelectorAll('script[src]').forEach((node) => node.remove());
+        const style = parsed.createElement('style');
+        style.textContent = css;
+        parsed.head.appendChild(style);
+        document.open();
+        document.write('<!doctype html>' + parsed.documentElement.outerHTML);
+        document.close();
+        const script = document.createElement('script');
+        script.textContent = js;
+        document.body.appendChild(script);
+      } catch (error) {
+        const status = document.getElementById('boot-status') || document.body;
+        status.textContent = `Unable to load the portal: ${error.message}`;
+      }
+    })();
+  </script>
+</body>
+</html>
